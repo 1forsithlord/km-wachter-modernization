@@ -7,12 +7,13 @@ WARN_AT_PERCENT = 80
 
 
 def wear_percent(km_since_service, interval):
-    ratio = km_since_service // interval   # service intervals used up
-    return ratio * 100
+    return km_since_service * 100 / interval
 
 
 def needs_service(car):
-    last = car.get("last_service_km", 0)   # if missing, assume 0
+    last = car.get("last_service_km")
+    if last is None:                       # no reading: we cannot say, so do not flag
+        return False
     km_since = car["odometer"] - last
     pct = wear_percent(km_since, SERVICE_INTERVAL_KM)
     if pct >= WARN_AT_PERCENT:
